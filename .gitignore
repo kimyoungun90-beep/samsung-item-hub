@@ -1,0 +1,8 @@
+
+# Local development outputs and Windows folder metadata
+/delivery-manager/reference/
+/delivery-manager/releases/
+/delivery-manager/work-v*/
+/delivery-manager/.curator-works-*
+/delivery-manager/ITEM_HUB_BASELINE.md
+desktop.ini
