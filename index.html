@@ -995,7 +995,7 @@ body.view-nonhome .app{padding-top:0;}
                 <svg viewBox="0 0 80 80" fill="none"><path d="M22 20h36a6 6 0 0 1 6 6v38H16V26a6 6 0 0 1 6-6Z" fill="#EFF6FF" stroke="#8CB7FF" stroke-width="2"/><path d="M25 14v13M55 14v13M16 34h48" stroke="#2563EB" stroke-width="4" stroke-linecap="round"/><circle cx="48" cy="51" r="13" fill="#1765E8"/><path d="m42.5 51 4 4 7.5-9" stroke="white" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
               </span>
               <span id="homeBellDot" class="home-bell-dot"></span>
-              <span id="homeAppVersion" class="home-app-version">v2.3.11 Stable</span>
+              <span id="homeAppVersion" class="home-app-version">v2.3.12 Stable</span>
             </button>
             <button id="homeShareBtn" class="home-header-share" type="button" aria-label="HUB 공유하기">
               <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="m8.2 10.8 7.5-4.4M8.2 13.2l7.5 4.4"/></svg>
@@ -1684,7 +1684,7 @@ body.view-nonhome .app{padding-top:0;}
 
 <script>
 const CONFIG = {
-  APP_VERSION: "v2.3.11 Stable",
+  APP_VERSION: "v2.3.12 Stable",
   UPDATE_CHECK_MS: 1000 * 60,
   // 기존 앱에서 사용하던 Apps Script 배포 URL을 기본으로 넣어둠.
   // 같은 Apps Script 프로젝트에 Code.gs를 교체하고 '배포 관리 > 새 버전'만 하면 이 URL 그대로 사용 가능.
@@ -1903,9 +1903,35 @@ function logisticsStatus(product){
   }
   return {label:"입고계획 없음",cls:"none",delivery:"입고계획 없음(변동 가능)"};
 }
+function logisticsWeekRangeLabel(week, updatedAt){
+  const raw=String(week??"").trim();
+  const match=raw.match(/^(?:W\s*)?(\d{1,2})(?:\s*주(?:차)?)?$/i);
+  if(!match)return raw?`${raw}주차`:"일정 미정";
+  const number=Number(match[1]);
+  if(number<1||number>53)return `${number}주차`;
+  // The logistics DB uses ISO weeks (Monday–Sunday). Resolve the ISO year
+  // from the published logistics timestamp, not the phone's current year.
+  const stamp=String(updatedAt||"").trim();
+  const parts=stamp.match(/^(\d{4})[-./](\d{1,2})[-./](\d{1,2})/);
+  const seoul=new Date(Date.now()+9*3600000);
+  const anchor=parts?Date.UTC(Number(parts[1]),Number(parts[2])-1,Number(parts[3])):Date.UTC(seoul.getUTCFullYear(),seoul.getUTCMonth(),seoul.getUTCDate());
+  const year=new Date(anchor).getUTCFullYear();
+  const day=86400000;
+  function weekOne(y){
+    const jan4=new Date(Date.UTC(y,0,4));
+    return jan4.getTime()-((jan4.getUTCDay()+6)%7)*day;
+  }
+  // Weekly columns are generated for approximately +7 and +14 days.
+  const target=anchor+10*day;
+  const candidates=[year-1,year,year+1].map(y=>({start:weekOne(y)+(number-1)*7*day,limit:weekOne(y+1)})).filter(v=>v.start<v.limit).sort((a,b)=>Math.abs(a.start-target)-Math.abs(b.start-target));
+  if(!candidates.length)return `${number}주차`;
+  const start=new Date(candidates[0].start),end=new Date(candidates[0].start+6*day);
+  const md=d=>`${d.getUTCMonth()+1}/${d.getUTCDate()}`;
+  return `${number}주차 (${md(start)}~${md(end)})`;
+}
 function logisticsIncomingLabel(x){
   if(/^\d{4}-\d{2}-\d{2}$/.test(String(x?.date||"")))return logisticsDateLabel(x.date);
-  if(String(x?.week||"").trim())return `${String(x.week).replace(/[^0-9]/g,"")}주`;
+  if(String(x?.week||"").trim())return logisticsWeekRangeLabel(x.week,logisticsData().updatedAt);
   return "일정 미정";
 }
 function normalizeLogisticsModel(value){
@@ -8907,7 +8933,7 @@ function renderMapCoverageList(){if(els.mapCoverageList)els.mapCoverageList.inne
   };
 
   // 이미 열린 화면도 즉시 갱신
-  if(els.homeAppVersion)els.homeAppVersion.textContent='v2.3.11 Stable';
+  if(els.homeAppVersion)els.homeAppVersion.textContent='v2.3.12 Stable';
   renderProcessTypes();renderProcessRecommendations();
   if(deptFilter==='지도 보기')renderMapPanel();
 })();
@@ -9042,7 +9068,7 @@ function renderMapCoverageList(){if(els.mapCoverageList)els.mapCoverageList.inne
     renderSingleLogisticsTc(targetTc, matchedRow, md);
   };
 
-  if(els.homeAppVersion) els.homeAppVersion.textContent = 'v2.3.11 Stable';
+  if(els.homeAppVersion) els.homeAppVersion.textContent = 'v2.3.12 Stable';
   if(deptFilter === '물류') renderDepartments();
 })();
 </script>
