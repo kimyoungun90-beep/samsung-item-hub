@@ -981,6 +981,11 @@ body.view-nonhome .app{padding-top:0;}
       <div class="home-premium-hero">
         <div class="home-premium-head">
           <div class="home-premium-copy">
+            <a id="homeCeLsrShortcut" class="home-ce-lsr-shortcut" href="https://mx-lost-sales.vercel.app/" target="_blank" rel="noopener noreferrer external" aria-label="CE 상담사 전용 LSR 로그인 새 창으로 열기">
+              <svg class="home-ce-lsr-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 13v-2a8 8 0 0 1 16 0v2M4 13H3v5h4v-5H4Zm16 0h1v5h-4v-5h3Zm0 5c0 2-2 3-5 3h-3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              <span>CE 상담사 전용</span>
+              <svg class="home-ce-lsr-arrow" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </a>
             <h1 id="homeGreeting" class="home-title">아이템 허브</h1>
             <p id="homeSub" class="home-sub">오늘도 효율적인 업무를 응원합니다.</p>
             <div class="home-system-status"><span class="home-system-dot"></span><span>시스템 정상 운영 중</span></div>
@@ -995,7 +1000,7 @@ body.view-nonhome .app{padding-top:0;}
                 <svg viewBox="0 0 80 80" fill="none"><path d="M22 20h36a6 6 0 0 1 6 6v38H16V26a6 6 0 0 1 6-6Z" fill="#EFF6FF" stroke="#8CB7FF" stroke-width="2"/><path d="M25 14v13M55 14v13M16 34h48" stroke="#2563EB" stroke-width="4" stroke-linecap="round"/><circle cx="48" cy="51" r="13" fill="#1765E8"/><path d="m42.5 51 4 4 7.5-9" stroke="white" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
               </span>
               <span id="homeBellDot" class="home-bell-dot"></span>
-              <span id="homeAppVersion" class="home-app-version">v2.3.13 Stable</span>
+              <span id="homeAppVersion" class="home-app-version">v2.3.14 Stable</span>
             </button>
             <button id="homeShareBtn" class="home-header-share" type="button" aria-label="HUB 공유하기">
               <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="m8.2 10.8 7.5-4.4M8.2 13.2l7.5 4.4"/></svg>
@@ -1684,7 +1689,7 @@ body.view-nonhome .app{padding-top:0;}
 
 <script>
 const CONFIG = {
-  APP_VERSION: "v2.3.13 Stable",
+  APP_VERSION: "v2.3.14 Stable",
   UPDATE_CHECK_MS: 1000 * 60,
   // 기존 앱에서 사용하던 Apps Script 배포 URL을 기본으로 넣어둠.
   // 같은 Apps Script 프로젝트에 Code.gs를 교체하고 '배포 관리 > 새 버전'만 하면 이 URL 그대로 사용 가능.
@@ -8933,7 +8938,7 @@ function renderMapCoverageList(){if(els.mapCoverageList)els.mapCoverageList.inne
   };
 
   // 이미 열린 화면도 즉시 갱신
-  if(els.homeAppVersion)els.homeAppVersion.textContent='v2.3.13 Stable';
+  if(els.homeAppVersion)els.homeAppVersion.textContent='v2.3.14 Stable';
   renderProcessTypes();renderProcessRecommendations();
   if(deptFilter==='지도 보기')renderMapPanel();
 })();
@@ -9068,7 +9073,7 @@ function renderMapCoverageList(){if(els.mapCoverageList)els.mapCoverageList.inne
     renderSingleLogisticsTc(targetTc, matchedRow, md);
   };
 
-  if(els.homeAppVersion) els.homeAppVersion.textContent = 'v2.3.13 Stable';
+  if(els.homeAppVersion) els.homeAppVersion.textContent = 'v2.3.14 Stable';
   if(deptFilter === '물류') renderDepartments();
 })();
 </script>
@@ -9086,6 +9091,13 @@ body.view-home .home-premium-card{overflow:visible;border:0;border-radius:0;back
 .home-premium-hero:after{width:420px;height:160px;right:-110px;bottom:-94px;transform:rotate(-13deg)}
 .home-premium-head{position:relative;z-index:2;display:grid;grid-template-columns:minmax(0,1fr) minmax(205px,41%);gap:22px;align-items:stretch}
 .home-premium-copy{display:flex;flex-direction:column;justify-content:center;min-width:0;padding:10px 0}
+.home-ce-lsr-shortcut{align-self:flex-start;display:inline-flex;align-items:center;gap:6px;max-width:100%;min-height:36px;margin:0 0 13px;padding:6px 11px;border:1px solid rgba(191,219,254,.52);border-radius:10px;background:rgba(59,130,246,.24);color:#fff;text-decoration:none;font-size:13px;line-height:1.25;font-weight:900;letter-spacing:-.2px;box-shadow:inset 0 1px 0 rgba(255,255,255,.08);transition:background .15s,border-color .15s}
+.home-ce-lsr-shortcut:hover{background:rgba(59,130,246,.4);border-color:rgba(219,234,254,.8);color:#fff}
+.home-ce-lsr-shortcut:focus-visible{outline:2px solid #bfdbfe;outline-offset:3px}
+.home-ce-lsr-shortcut span{min-width:0;word-break:keep-all}
+.home-ce-lsr-shortcut svg{display:block;flex-shrink:0;width:16px;height:16px}
+.home-ce-lsr-shortcut .home-ce-lsr-arrow{width:12px;height:12px}
+@media(max-width:620px){.home-ce-lsr-shortcut{min-height:36px;margin-bottom:10px;padding:6px 7px;gap:4px;font-size:11px}.home-ce-lsr-shortcut svg{width:14px;height:14px}.home-ce-lsr-shortcut .home-ce-lsr-arrow{width:10px;height:10px}}
 .home-premium-copy .home-title{margin:0;color:#fff;font-size:40px;line-height:1.05;letter-spacing:-1.7px;font-weight:1000}
 .home-premium-copy .home-sub{margin:14px 0 0;color:rgba(255,255,255,.88);font-size:17px;line-height:1.4;font-weight:800}
 .home-system-status{display:flex;align-items:center;gap:9px;margin-top:15px;color:rgba(255,255,255,.92);font-size:13px;font-weight:900}
