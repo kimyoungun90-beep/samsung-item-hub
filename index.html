@@ -530,6 +530,14 @@ body.view-nonhome .app{padding-top:0;}
     .aircon-part-tabs{display:grid;grid-template-columns:repeat(auto-fit,minmax(72px,1fr));gap:7px;margin:0 0 12px;}
     .aircon-part-btn,.tv-part-btn{min-height:42px;border:1px solid #dce7f4;border-radius:16px;background:#f7fbff;color:#52647c;font-size:13px;font-weight:1000;box-shadow:0 7px 18px rgba(15,55,100,.04);}
     .aircon-part-btn.active,.tv-part-btn.active{background:linear-gradient(180deg,#0f67d8,#084ea9);border-color:#0f67d8;color:#fff;box-shadow:0 12px 24px rgba(11,99,206,.20);}
+    .laundry-set-part-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:0 0 12px}
+    .laundry-set-part-btn{min-height:44px;border:1px solid #dce7f4;border-radius:16px;background:#f7fbff;color:#52647c;font-size:13px;font-weight:1000;box-shadow:0 7px 18px rgba(15,55,100,.04)}
+    .laundry-set-part-btn.active{background:linear-gradient(180deg,#0f67d8,#084ea9);border-color:#0f67d8;color:#fff;box-shadow:0 12px 24px rgba(11,99,206,.20)}
+    .laundry-set-component{margin-bottom:10px;padding:13px 15px;border:1px solid #dce7f4;border-radius:18px;background:#fff;color:#07152d}
+    .laundry-set-component strong{display:block;font-size:15px;font-weight:1000;line-height:1.4;overflow-wrap:anywhere}
+    .laundry-set-component small{display:block;margin-top:4px;color:#64748b;font-weight:850;font-size:12px}
+    .laundry-set-feature-open{display:block;width:100%;min-height:46px;margin-top:12px;border:1px solid #0d1b35;border-radius:15px;background:#0d1b35;color:#fff;font-size:14px;font-weight:1000}
+    .laundry-set-common-title{margin:18px 0 10px;font-size:16px;font-weight:1000;color:#07152d}
     .aircon-part-empty{border:1px dashed #cbd5e1;border-radius:18px;background:#f8fbff;color:#64748b;padding:18px 14px;text-align:center;font-size:13px;font-weight:900;line-height:1.55;}
     @media(max-width:430px){.item-detail-hero{grid-template-columns:76px 1fr;gap:11px}.item-detail-thumb{width:76px;height:92px}.item-detail-tabs{gap:7px}.item-detail-tab{min-height:44px;font-size:13px;border-radius:16px}.photo-arrow{font-size:48px !important;width:36px !important;}}
   </style>
@@ -1000,7 +1008,7 @@ body.view-nonhome .app{padding-top:0;}
                 <svg viewBox="0 0 80 80" fill="none"><path d="M22 20h36a6 6 0 0 1 6 6v38H16V26a6 6 0 0 1 6-6Z" fill="#EFF6FF" stroke="#8CB7FF" stroke-width="2"/><path d="M25 14v13M55 14v13M16 34h48" stroke="#2563EB" stroke-width="4" stroke-linecap="round"/><circle cx="48" cy="51" r="13" fill="#1765E8"/><path d="m42.5 51 4 4 7.5-9" stroke="white" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
               </span>
               <span id="homeBellDot" class="home-bell-dot"></span>
-              <span id="homeAppVersion" class="home-app-version">v2.3.14 Stable</span>
+              <span id="homeAppVersion" class="home-app-version">v2.3.15 Stable</span>
             </button>
             <button id="homeShareBtn" class="home-header-share" type="button" aria-label="HUB 공유하기">
               <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="m8.2 10.8 7.5-4.4M8.2 13.2l7.5 4.4"/></svg>
@@ -1689,7 +1697,7 @@ body.view-nonhome .app{padding-top:0;}
 
 <script>
 const CONFIG = {
-  APP_VERSION: "v2.3.14 Stable",
+  APP_VERSION: "v2.3.15 Stable",
   UPDATE_CHECK_MS: 1000 * 60,
   // 기존 앱에서 사용하던 Apps Script 배포 URL을 기본으로 넣어둠.
   // 같은 Apps Script 프로젝트에 Code.gs를 교체하고 '배포 관리 > 새 버전'만 하면 이 URL 그대로 사용 가능.
@@ -1803,6 +1811,7 @@ const QUICK_LIST_PAGE_SIZE = 5;
 let itemDetailTab = "spec";
 let selectedAirconSpecPart = "스탠드";
 let selectedTvSpecPart = "TV";
+let selectedLaundrySetPart = "세탁기";
 let selectedPhotoIndex = 0;
 let currentImageUrls = [];
 let modalImageUrls = [];
@@ -4570,14 +4579,16 @@ function specSectionLabel(item, sectionNo, customLabel=""){
   return (SPEC_SECTION_LABELS[cat] && SPEC_SECTION_LABELS[cat][key]) ? SPEC_SECTION_LABELS[cat][key] : (key ? `구분 ${key}` : "기타");
 }
 
-function openItemDetailPage(item){
+function openItemDetailPage(item, initialTab="spec"){
   if(!item) return;
 
   // 스펙 클릭 시 네트워크 완료를 기다리지 않습니다.
   // 현재 로컬 DB/스펙 스냅샷에 있는 데이터를 즉시 열고, 최신 DB는 뒤에서 조용히 반영합니다.
   const hydratedItem = restoreAirconSpecForItem(item);
   selectedItem = hydratedItem;
-  itemDetailTab = "spec";
+  const setParts = getLaundrySetParts(hydratedItem);
+  itemDetailTab = initialTab === "feature" && setParts.length ? "feature" : "spec";
+  selectedLaundrySetPart = setParts[0]?.label || "세탁기";
   const categoryGroup = itemCategoryGroup(hydratedItem);
   const isAircon = categoryGroup === "에어컨";
   const isTv = categoryGroup === "TV/모니터" || categoryGroup === "TV";
@@ -4586,7 +4597,7 @@ function openItemDetailPage(item){
   selectedAirconSpecPart = availableParts[0] || "스탠드";
   selectedTvSpecPart = availableTvParts[0] || "TV";
 
-  queueViewLog("스펙", viewTargetForItem(hydratedItem), hydratedItem.itemNo || "");
+  queueViewLog(itemDetailTab === "feature" ? "주요기능" : "스펙", viewTargetForItem(hydratedItem), hydratedItem.itemNo || "");
   renderItemTextDetail();
   showPage("itemDetail");
   hideStatus();
@@ -4668,6 +4679,44 @@ function ensureSelectedTvSpecPart(item){
   return parts;
 }
 
+// 세트 등록: 세탁기건조기스펙 A~D열에서 세트 ITEM / 구분번호 / 연결 질문 / 단품 ITEM을 관리합니다.
+const LAUNDRY_SET_FALLBACK = { "701400": { "세탁기":"701399", "건조기":"701398" } };
+const LAUNDRY_SET_LINK_QUESTIONS = { "세탁기연결아이템번호":"세탁기", "건조기연결아이템번호":"건조기" };
+function laundrySetLinkLabel(row){
+  return LAUNDRY_SET_LINK_QUESTIONS[String(row?.question || "").replace(/\s+/g,"")] || "";
+}
+function getLaundrySetParts(item){
+  if(!item || itemCategoryGroup(item) !== "세탁기/건조기") return [];
+  const ownNo = normalizeItemNo(item.itemNo);
+  const configured = {};
+  const rows = Array.isArray(item.specRows) ? item.specRows : [];
+  for(const row of rows){
+    const label = laundrySetLinkLabel(row);
+    if(label) configured[label] = String(row.answer ?? "").trim();
+  }
+  // 이미 등록된 세트는 별도 DB 작업 없이도 사용할 수 있게 명시적으로 연결합니다.
+  const link = Object.keys(configured).length ? configured : LAUNDRY_SET_FALLBACK[ownNo];
+  if(!link) return [];
+  const washer = String(link["세탁기"] || "").trim(), dryer = String(link["건조기"] || "").trim();
+  if(!/^\d{6}$/.test(washer) || !/^\d{6}$/.test(dryer) || washer===dryer || washer===ownNo || dryer===ownNo) return [];
+  return [{label:"세탁기",itemNo:washer},{label:"건조기",itemNo:dryer}].map(part=>{
+    const found = itemMap.get(normalize(part.itemNo));
+    return { ...part, item:found && itemCategoryGroup(found)==="세탁기/건조기" ? found : null };
+  });
+}
+function renderLaundrySetDetail(item, parts, activeKey){
+  const part = parts.find(p=>p.label===selectedLaundrySetPart) || parts[0];
+  if(!part) return "";
+  const child = part.item;
+  const head = `<div class="laundry-set-component"><strong>${esc(part.label)} · ${esc(part.itemNo)}</strong><small>${child ? esc(safe(child.modelName,"모델명 미등록")) : "단품 정보 미등록"}</small>${activeKey==="feature" && child ? '<button class="laundry-set-feature-open" type="button" id="laundrySetFeatureOpen">주요기능 보기 ›</button>' : ""}</div>`;
+  if(!child) return head + `<div class="item-detail-content"><div class="item-detail-content-body item-detail-empty">상품DB에 ${esc(part.itemNo)} 단품을 등록한 뒤 DB 새로고침을 해 주세요.</div></div>`;
+  if(activeKey==="feature") return head;
+  const ownRows = Array.isArray(item.specRows) ? item.specRows.filter(row=>!laundrySetLinkLabel(row)) : [];
+  const hasOwn = ownRows.some(row=>safe(row?.question,"") || safe(row?.answer,"")) || safe(item.spec,"");
+  const common = hasOwn ? `<div class="laundry-set-common-title">세트 공통 정보</div>${renderStructuredSpecContent({...item,specRows:ownRows})}` : "";
+  return head + renderStructuredSpecContent(child) + common;
+}
+
 function renderStructuredSpecContent(item, selectedPart=""){
   let rows = Array.isArray(item?.specRows) ? item.specRows.filter(r=>safe(r.question,"") || safe(r.answer,"")) : [];
   const categoryGroup = itemCategoryGroup(item);
@@ -4733,7 +4782,12 @@ function renderItemTextDetail(){
   const isTv = categoryGroup === "TV/모니터" || categoryGroup === "TV";
   const availableAirconParts = isAircon ? ensureSelectedAirconSpecPart(item) : [];
   const availableTvParts = isTv ? ensureSelectedTvSpecPart(item) : [];
-  const partTabs = active.key === "spec" && isAircon && availableAirconParts.length ? `
+  const laundryParts = getLaundrySetParts(item);
+  if(laundryParts.length && !laundryParts.some(p=>p.label===selectedLaundrySetPart)) selectedLaundrySetPart = laundryParts[0].label;
+  const partTabs = laundryParts.length ? `
+    <div class="laundry-set-part-tabs" aria-label="세탁기·건조기 세트 구성 선택">
+      ${laundryParts.map(part=>`<button class="laundry-set-part-btn ${selectedLaundrySetPart===part.label?"active":""}" type="button" data-part="${esc(part.label)}" aria-pressed="${selectedLaundrySetPart===part.label}">${esc(part.label)}</button>`).join("")}
+    </div>` : active.key === "spec" && isAircon && availableAirconParts.length ? `
     <div class="aircon-part-tabs" aria-label="에어컨 구성별 스펙">
       ${availableAirconParts.map(part=>`<button class="aircon-part-btn ${selectedAirconSpecPart===part?"active":""}" type="button" data-part="${part}">${part}</button>`).join("")}
     </div>` : active.key === "spec" && isTv && availableTvParts.length ? `
@@ -4755,13 +4809,13 @@ function renderItemTextDetail(){
       ${ITEM_DETAIL_TABS.map(t=>`<button class="item-detail-tab ${t.key===active.key?"active":""}" type="button" data-key="${esc(t.key)}">${esc(t.label)}</button>`).join("")}
     </div>
     ${partTabs}
-    ${renderStructuredSpecContent(item, isAircon ? selectedAirconSpecPart : (isTv ? selectedTvSpecPart : ""))}
+    ${laundryParts.length ? renderLaundrySetDetail(item,laundryParts,active.key) : renderStructuredSpecContent(item, isAircon ? selectedAirconSpecPart : (isTv ? selectedTvSpecPart : ""))}
   `;
   bindItemFavoriteButtons(els.itemDetailContent);
   els.itemDetailContent.querySelectorAll(".item-detail-tab").forEach(btn=>{
     btn.addEventListener("click",()=>{
       const key = btn.dataset.key || "spec";
-      if(key === "feature"){
+      if(key === "feature" && !laundryParts.length){
         queueViewLog("주요기능", viewTargetForItem(selectedItem), selectedItem?.itemNo || "");
         openFeatureViewer(selectedItem);
         return;
@@ -4769,6 +4823,18 @@ function renderItemTextDetail(){
       itemDetailTab = key;
       renderItemTextDetail();
     });
+  });
+  els.itemDetailContent.querySelectorAll(".laundry-set-part-btn").forEach(btn=>{
+    btn.addEventListener("click",()=>{
+      selectedLaundrySetPart = btn.dataset.part || "세탁기";
+      const part = laundryParts.find(p=>p.label===selectedLaundrySetPart);
+      queueViewLog(`${itemDetailTab==="feature"?"주요기능":"스펙"}-${selectedLaundrySetPart}`, viewTargetForItem(part?.item || selectedItem), part?.itemNo || selectedItem?.itemNo || "");
+      renderItemTextDetail();
+    });
+  });
+  els.itemDetailContent.querySelector("#laundrySetFeatureOpen")?.addEventListener("click",()=>{
+    const part = laundryParts.find(p=>p.label===selectedLaundrySetPart);
+    if(part?.item) openFeatureViewer(part.item);
   });
   els.itemDetailContent.querySelectorAll(".aircon-part-btn").forEach(btn=>{
     btn.addEventListener("click",()=>{
@@ -6106,6 +6172,7 @@ async function resolveFeatureImageUrls(item, force=false){
 
 async function openFeatureViewer(item){
   if(!item) return;
+  if(getLaundrySetParts(item).length){ openItemDetailPage(item,"feature"); return; }
   queueViewLog("주요기능", viewTargetForItem(item), item.itemNo || "");
   currentSpecCategoryKey = "";
   if(els.specHelpGuide) els.specHelpGuide.style.display = "none";
@@ -8938,7 +9005,7 @@ function renderMapCoverageList(){if(els.mapCoverageList)els.mapCoverageList.inne
   };
 
   // 이미 열린 화면도 즉시 갱신
-  if(els.homeAppVersion)els.homeAppVersion.textContent='v2.3.14 Stable';
+  if(els.homeAppVersion)els.homeAppVersion.textContent='v2.3.15 Stable';
   renderProcessTypes();renderProcessRecommendations();
   if(deptFilter==='지도 보기')renderMapPanel();
 })();
@@ -9073,7 +9140,7 @@ function renderMapCoverageList(){if(els.mapCoverageList)els.mapCoverageList.inne
     renderSingleLogisticsTc(targetTc, matchedRow, md);
   };
 
-  if(els.homeAppVersion) els.homeAppVersion.textContent = 'v2.3.14 Stable';
+  if(els.homeAppVersion) els.homeAppVersion.textContent = 'v2.3.15 Stable';
   if(deptFilter === '물류') renderDepartments();
 })();
 </script>
